@@ -1,0 +1,20 @@
+{
+  "name": "astra-viewer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mkkellogg/gaussian-splats-3d": "0.4.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.170.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node test-movement.mjs"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8",
+    "prettier": "^3.10.2"
+  }
+}
