@@ -1,3 +1,5 @@
+import Guide from "./Guide.jsx";
+import "./guide.css";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { mountScene } from "./engine.js";
@@ -126,6 +128,7 @@ function Header({ title, fps, help, scene }) {
       </a>
       {scene?.runs ? <Comparison scene={scene} /> : <h1>{title}</h1>}
       <div id="fps">{fps ? fps + " FPS" : ""}</div>
+      {!scene?.runs && <a className="guide-link" href="?guide">Capture guide</a>}
       {!scene?.runs && (
         <a
           className="scene-link"
@@ -203,7 +206,7 @@ function Toolbar({ demo, views, active, jump, speed }) {
     </footer>
   );
 }
-function Help({ dialog, demo }) {
+function Help({ dialog, demo, orbit }) {
   return (
     <dialog ref={dialog} id="help-dialog">
       <button
@@ -215,7 +218,12 @@ function Help({ dialog, demo }) {
         ×
       </button>
       <h2>Camera controls</h2>
-      {demo ? (
+      {orbit ? (
+        <p>
+          Drag to rotate the object. Scroll or pinch to zoom. Use the saved
+          views or R to reset.
+        </p>
+      ) : demo ? (
         <>
           <p>
             Drag to rotate the shoe. Scroll or pinch to zoom. Select Side, Sole
@@ -317,6 +325,7 @@ function ScenePanel({ status, error, progress, open }) {
             Choose model and cameras
           </button>
           <p>Files stay on this device.</p>
+          <a className="guide-link" href="?guide">Start from a video</a>
         </div>
       ) : error ? (
         <button id="retry" onClick={() => location.reload()}>
@@ -416,8 +425,8 @@ function App() {
         ref={viewport}
         tabIndex={0}
         aria-label={
-          scene?.config.demo
-            ? "Interactive sneaker. Drag to rotate and scroll to zoom."
+          scene?.config.demo || scene?.config.orbit
+            ? "Interactive object. Drag to rotate and scroll to zoom."
             : "Interactive 3D room"
         }
         data-scene-ready={ready}
@@ -440,7 +449,7 @@ function App() {
         />
       )}
       <Toolbar
-        demo={scene?.config.demo}
+        demo={scene?.config.demo || scene?.config.orbit}
         views={scene?.config.views || []}
         active={active}
         jump={(i) => engine.current?.selectView(i)}
@@ -448,8 +457,10 @@ function App() {
       />
       <div
         ref={controls}
-        hidden={scene?.config.demo}
-        className={scene?.config.demo ? "" : "touch-controls"}
+        hidden={scene?.config.demo || scene?.config.orbit}
+        className={
+          scene?.config.demo || scene?.config.orbit ? "" : "touch-controls"
+        }
         aria-label="Movement controls"
       >
         <button data-move="KeyW" aria-label="Move forward">
@@ -476,8 +487,18 @@ function App() {
         </div>
       </div>
 
-      <Help dialog={dialog} demo={scene?.config.demo} />
+      <Help
+        orbit={scene?.config.orbit}
+        dialog={dialog}
+        demo={scene?.config.demo}
+      />
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  new URLSearchParams(location.search).has("guide") ? (
+    <Guide />
+  ) : (
+    <App />
+  ),
+);

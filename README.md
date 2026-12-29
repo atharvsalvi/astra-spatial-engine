@@ -4,6 +4,18 @@
 
 The interactive sneaker comes from [Shoe Spinning Around by Danny Orloff](https://www.pexels.com/video/shoe-spinning-around-4380323/) on Pexels. Drag to orbit, scroll or pinch to zoom, or select Side, Sole and Front. This independent project has no affiliation with the footwear brand.
 
+## Turn your own video into 3D
+
+[Follow the step-by-step guide in Astra](https://astra-spatial-engine.vercel.app/?guide) · [Download Astra.ipynb](https://astra-spatial-engine.vercel.app/Astra.ipynb) · [View the notebook on GitHub](viewer/demo-assets/Astra.ipynb)
+
+1. Record one continuous MP4 with at least 72 frames. Walk slowly in an arc around a still subject or film one rigid object rotating against a plain background. Keep the zoom fixed.
+2. Sign in to [Kaggle](https://www.kaggle.com/code). Create a private notebook, import `Astra.ipynb` from the File menu and attach your MP4 as a private dataset through **Add Input**. Enable Internet and select a **T4** GPU. This uses your Kaggle quota. The original video goes to Kaggle, including any audio.
+3. Run the five code cells individually. Check the preview, then choose `"scene"` for a moving camera or `"object"` for a rotating subject in cell 2. Check the frame sheet and camera path before training. Wait for `GEOMETRY READY` in cell 3 and `TRAINING_COMPLETE` in cell 4.
+4. Download `astra.zip` from cell 5 before ending the session. Extract it and [open the viewer](https://astra-spatial-engine.vercel.app/?import). Select `scan.splat` and `cameras.json` together from that run. These two files are read locally.
+5. Stop the GPU session. Keep the notebook and its outputs private if they contain personal images.
+
+The standalone notebook includes the reconstruction scripts. Regenerate it with `python reconstruction/sneaker/build.py --public`. Vite serves the same tracked file from `viewer/demo-assets`.
+
 ## Reconstruct a rotating sneaker
 
 Import [Astra-Sneaker.ipynb](reconstruction/sneaker/Astra-Sneaker.ipynb) into a private Kaggle notebook with Internet enabled and a T4 GPU. Attach the original portrait MP4 as the only video. Run the five cells in sequence. Check the isolated foreground in cell 2 and the camera trajectory in cell 3 before training. Extract the ZIP from cell 5 and open the matching splat file (`sneaker.splat`) and `cameras.json` together in **Open files**.

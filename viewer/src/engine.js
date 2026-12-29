@@ -19,6 +19,7 @@ export function mountScene({
   onFps,
   onError,
 }) {
+  const orbitMode = config.demo || config.orbit;
   const controller = new AbortController();
   const { signal } = controller;
   const on = (target, type, fn) =>
@@ -30,7 +31,7 @@ export function mountScene({
     document,
     viewport,
     buttons,
-    () => !config.demo && ready && !dialog.open,
+    () => !orbitMode && ready && !dialog.open,
     signal,
   );
   let orbit,
@@ -81,7 +82,7 @@ export function mountScene({
   on(viewport, "pointerdown", (e) => {
     if (!ready) return;
     viewport.focus({ preventScroll: true });
-    if (config.demo) return;
+    if (orbitMode) return;
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
     viewport.setPointerCapture(e.pointerId);
   });
@@ -151,7 +152,7 @@ export function mountScene({
     1000,
   );
   function frameScene() {
-    if (config.demo) {
+    if (orbitMode) {
       camera.fov = Math.min(
         93,
         Math.max(
@@ -172,11 +173,13 @@ export function mountScene({
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.setSize(viewport.clientWidth, viewport.clientHeight);
   viewport.appendChild(renderer.domElement);
-  if (config.demo) {
+  if (orbitMode) {
     orbit = new OrbitControls(camera, renderer.domElement);
     orbit.enablePan = false;
-    orbit.minDistance = 1.7;
-    orbit.maxDistance = 9;
+    orbit.minDistance =
+      camera.position.distanceTo(new THREE.Vector3(...config.views[0].target)) *
+      0.42;
+    orbit.maxDistance = orbit.minDistance * 5.5;
     orbit.rotateSpeed = 0.65;
     orbit.target.fromArray(config.views[0].target);
     orbit.update();
@@ -192,7 +195,7 @@ export function mountScene({
   });
   viewer = new Viewer({
     rootElement: viewport,
-    sceneRevealMode: config.demo
+    sceneRevealMode: orbitMode
       ? SceneRevealMode.Instant
       : SceneRevealMode.Default,
     renderer,

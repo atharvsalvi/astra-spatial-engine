@@ -19,6 +19,7 @@ export async function importCapture(files) {
     world_to_camera: poses,
     intrinsics,
     height,
+    capture_mode,
   } = JSON.parse(await cameras.text());
   const fy = intrinsics[0][1][1];
   if (!(fy > 0 && height > 0 && poses.length >= 3))
@@ -58,6 +59,17 @@ export async function importCapture(files) {
     })),
   };
 
+  if (capture_mode === "object") {
+    const data = new Float32Array(await model.arrayBuffer());
+    const center = new THREE.Vector3();
+    const point = new THREE.Vector3();
+    for (let i = 0; i < data.length; i += 8)
+      center.add(point.fromArray(data, i));
+    center.multiplyScalar(8 / data.length);
+    for (const v of config.views) v.target = center.toArray();
+    config.orbit = true;
+    config.fov *= 1.12;
+  }
   return { config, blob: model };
 }
 export async function loadScene(signal, progress) {

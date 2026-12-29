@@ -22,7 +22,6 @@ def sample(video, count, start, stop):
                 ok,frame=cap.retrieve()
                 assert ok,'Could not decode video frame'
                 h,w=frame.shape[:2]
-                assert h>w, 'Expected the portrait Pexels sneaker clip'
                 yield cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)
                 i+=1
     finally:
@@ -66,7 +65,7 @@ def extract(video,count=72,start=0,stop=None,threshold=.5,infer=None):
     # One symmetric crop for every frame keeps the optical center and focal length fixed.
     pad=int(.08*w)
     margin=max(0,min(min(a,h-b) for a,b,_ in masks)-pad)
-    margin=min(margin,(h-w)//2)
+    margin=min(margin,max(0,(h-w)//2))
     scale=min(1,960/w,1190/(h-2*margin))
     size=(round(w*scale),round((h-2*margin)*scale))
     root=Path('full_reconstruction')
