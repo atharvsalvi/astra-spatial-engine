@@ -1,5 +1,7 @@
 node_modules/
 docs/
+viewer/dist/
+.vercel/
 outputs/
 .env*
 *.log

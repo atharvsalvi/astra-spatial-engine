@@ -9,7 +9,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--scene',type=Path,help='Packaged scene directory')
 parser.add_argument('--output',type=Path,default=root/'outputs'/'Astra.html')
 args=parser.parse_args()
-docs = root / "docs"
+docs = root / "viewer" / "dist"
 scene_dir = args.scene or docs
 assets = {}
 manifest = (scene_dir / "scene.json").read_bytes() if args.scene else b'{}'

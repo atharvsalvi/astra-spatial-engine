@@ -3,8 +3,7 @@ export default defineConfig({
   base: "./",
   publicDir: false,
   build: {
-    outDir: "../docs",
-    emptyOutDir: false,
+    outDir: "dist",
     modulePreload: false,
     rollupOptions: {
       output: { entryFileNames: "astra.js", assetFileNames: "astra.[ext]" },

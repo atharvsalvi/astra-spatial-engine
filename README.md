@@ -43,6 +43,10 @@ Drag to look around. Use WASD to move, Q/E to change height and R to reset. The 
 
 The generated HTML can contain a complete private capture. Keep it and all training artifacts out of version control. No personal recordings, model weights or reconstructed scenes are included.
 
+## Deploy on Vercel
+
+Keep the project root at the repository root to use the included `vercel.json`. It installs the viewer dependencies and publishes `viewer/dist`. If the project root is already `viewer`, use `npm run build` and `dist` there. The public viewer opens the file picker. Private reconstructions stay local.
+
 ## Credits
 
 Astra builds on [NamaSpace Spatial Engine](https://github.com/piyush-2911/namaspace-spatial-engine). This project adds the four-way reconstruction experiment, held-out evaluation, surface diagnostics and React comparison interface.
