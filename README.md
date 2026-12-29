@@ -45,7 +45,7 @@ The generated HTML can contain a complete private capture. Keep it and all train
 
 ## Deploy on Vercel
 
-Keep the project root at the repository root to use the included `vercel.json`. It installs the viewer dependencies and publishes `viewer/dist`. If the project root is already `viewer`, use `npm run build` and `dist` there. The public viewer opens the file picker. Private reconstructions stay local.
+Set the Vercel Root Directory to `viewer` and select the Vite preset. The included `viewer/vercel.json` runs `npm ci` and `npm run build` in that directory and publishes `dist`. The public viewer opens the file picker. Private reconstructions stay local.
 
 ## Credits
 
