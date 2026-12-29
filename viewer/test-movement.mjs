@@ -40,3 +40,16 @@ test("keyboard and touch holds release independently and stop on blur or teardow
   send("keydown");
   assert.equal(controls.has("KeyW"), false);
 });
+import { makeDemo } from "./src/demo.js";
+
+test("demo supplies a complete compact splat scene with three viewpoints", async () => {
+  const { blob, config } = makeDemo();
+  assert.equal(config.views.length, 3);
+  assert.equal(blob.size % 32, 0);
+  assert.ok(blob.size > 0 && blob.size < 200000 * 32);
+  const records = new Float32Array(await blob.arrayBuffer());
+  for (let i = 0; i < records.length; i += 8) {
+    assert.ok(records.subarray(i, i + 6).every(Number.isFinite));
+    assert.ok(records.subarray(i + 3, i + 6).every((scale) => scale > 0));
+  }
+});

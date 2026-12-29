@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Viewer, SceneFormat } from "@mkkellogg/gaussian-splats-3d";
+import { Viewer, SceneFormat, SceneRevealMode } from "@mkkellogg/gaussian-splats-3d";
 import { createMovementInput } from "./movement-input.js";
 
 export function mountScene({
@@ -139,6 +139,19 @@ export function mountScene({
     0.01,
     1000,
   );
+  function frameScene() {
+    if (config.demo) {
+      camera.fov = Math.min(
+        93,
+        Math.max(
+          config.fov,
+          (2 * Math.atan(0.36 / camera.aspect) * 180) / Math.PI,
+        ),
+      );
+      camera.updateProjectionMatrix();
+    }
+  }
+  frameScene();
   selectView(0);
   const renderer = new THREE.WebGLRenderer({
     antialias: false,
@@ -156,6 +169,7 @@ export function mountScene({
   });
   viewer = new Viewer({
     rootElement: viewport,
+    sceneRevealMode: config.demo ? SceneRevealMode.Instant : SceneRevealMode.Default,
     renderer,
     camera,
     selfDrivenMode: false,
@@ -167,6 +181,7 @@ export function mountScene({
   });
   on(window, "resize", () => {
     camera.aspect = viewport.clientWidth / viewport.clientHeight;
+    frameScene();
     camera.updateProjectionMatrix();
     renderer.setSize(viewport.clientWidth, viewport.clientHeight);
   });

@@ -1,5 +1,9 @@
 # Astra Spatial Engine
 
+[Explore Sakura Lake](https://astra-spatial-engine.vercel.app/) · [Open your own capture](https://astra-spatial-engine.vercel.app/?import)
+
+The demo generates a synthetic Gaussian splat scene in the browser. Try the Pier, Gate and Lake camera views without recording a video or training a model. The benchmark below uses a separate real indoor capture.
+
 Astra reconstructs a static scene from a short video and lets you explore it in a React and Three.js viewer. A self-contained Kaggle notebook compares two ways to estimate camera geometry (COLMAP and VGGT) with two Gaussian splatting methods (3DGS and 2DGS).
 
 ## Results on one indoor capture
@@ -37,7 +41,7 @@ cd ..
 python tools/offline.py
 ```
 
-Open `outputs/Astra.html` and select the matching `desk.splat` and `cameras.json` from one run. For the four-model selector and comparison sheets, extract the four-way ZIP so that `outputs/astra-four-way/comparison.json` exists, then run the offline command again. On Windows, **Start Astra.cmd** rebuilds and opens the offline HTML after the initial npm build.
+Open `outputs/Astra.html` and choose **Open files**. Select the matching `desk.splat` and `cameras.json` from one run. For the four-model selector and comparison sheets, extract the four-way ZIP so that `outputs/astra-four-way/comparison.json` exists, then run the offline command again. On Windows, **Start Astra.cmd** rebuilds and opens the offline HTML after the initial npm build.
 
 Drag to look around. Use WASD to move, Q/E to change height and R to reset. The viewer approximates 2D disks with thin ellipsoids. Use the native renders under **Compare** to judge image quality. For frontend development, run `npm run dev` in `viewer/` and use the file picker.
 
@@ -45,7 +49,7 @@ The generated HTML can contain a complete private capture. Keep it and all train
 
 ## Deploy on Vercel
 
-Set the Vercel Root Directory to `viewer` and select the Vite preset. The included `viewer/vercel.json` runs `npm ci` and `npm run build` in that directory and publishes `dist`. The public viewer opens the file picker. Private reconstructions stay local.
+Set the Vercel Root Directory to `viewer` and select the Vite preset. The included `viewer/vercel.json` runs `npm ci` and `npm run build` in that directory and publishes `dist`. The public viewer opens the synthetic demo. Private reconstructions stay local.
 
 ## Credits
 

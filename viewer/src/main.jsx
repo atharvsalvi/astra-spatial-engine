@@ -114,7 +114,7 @@ function Header({ title, fps, help, scene }) {
   }
   return (
     <header>
-      <a className="brand" href="?home" aria-label="Astra home">
+      <a className="brand" href="?" aria-label="Astra home">
         <svg viewBox="0 0 36 36" aria-hidden="true">
           <path
             fill="currentColor"
@@ -126,6 +126,20 @@ function Header({ title, fps, help, scene }) {
       </a>
       {scene?.runs ? <Comparison scene={scene} /> : <h1>{title}</h1>}
       <div id="fps">{fps ? fps + " FPS" : ""}</div>
+      {!scene?.runs && (
+        <a
+          className="scene-link"
+          href={
+            new URLSearchParams(location.search).has("import")
+              ? "?demo"
+              : "?import"
+          }
+        >
+          {new URLSearchParams(location.search).has("import")
+            ? "Try demo"
+            : "Open files"}
+        </a>
+      )}
       <button onClick={help} id="help" aria-label="Show controls">
         <svg viewBox="0 0 24 24">
           <rect x="2" y="5" width="20" height="14" rx="3" />
@@ -345,7 +359,10 @@ function App() {
         buttons: controls.current.querySelectorAll("button"),
         dialog: dialog.current,
         speed,
-        onReady: () => setStatus("ready"),
+        onReady: () => {
+          setStatus("ready");
+          viewport.current.focus({ preventScroll: true });
+        },
         onView: setActive,
         onFps: setFps,
         onError: fail,
