@@ -1,4 +1,5 @@
-import { makeDemo } from "./demo.js";
+import { sneaker } from "./demo.js";
+
 import * as THREE from "three";
 export async function importCapture(files) {
   const model = files.find((f) => /\.splat$/i.test(f.name));
@@ -63,7 +64,7 @@ export async function loadScene(signal, progress) {
   const embedded = window.__ASTRA_FILES__;
   const params = new URLSearchParams(location.search);
   if (params.has("import")) return null;
-  if (params.has("demo") || !embedded) return makeDemo();
+
   const get = async (path) => {
     if (embedded) {
       if (!Object.hasOwn(embedded, path)) throw Error("Missing scene data");
@@ -75,7 +76,7 @@ export async function loadScene(signal, progress) {
     if (!res.ok) throw Error("Unable to load " + path);
     return res;
   };
-  if (embedded?.["comparison.json"]) {
+  if (!params.has("demo") && embedded?.["comparison.json"]) {
     const query = params;
     if (query.has("home")) return null;
     const { runs } = await (await get("comparison.json")).json();
@@ -90,8 +91,11 @@ export async function loadScene(signal, progress) {
     scene.config.title = "Desk";
     return { ...scene, runs, run };
   }
-  const config = await (await get("scene.json")).json();
-  if (!config.parts?.length) return makeDemo();
+  const custom =
+    embedded && !params.has("demo") && (await (await get("scene.json")).json());
+  const config = custom?.parts?.length
+    ? custom
+    : { ...sneaker, parts: ["sneaker.splat"] };
   let received = 0;
   const parts = [];
   for (const path of config.parts) {

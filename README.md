@@ -1,10 +1,14 @@
 # Astra Spatial Engine
 
-[Explore Sakura Lake](https://astra-spatial-engine.vercel.app/) · [Open your own capture](https://astra-spatial-engine.vercel.app/?import)
+[Explore the sneaker in 3D](https://astra-spatial-engine.vercel.app/) · [Open your own capture](https://astra-spatial-engine.vercel.app/?import)
 
-The demo generates a synthetic Gaussian splat scene in the browser. Try the Pier, Gate and Lake camera views without recording a video or training a model. The benchmark below uses a separate real indoor capture.
+The interactive sneaker comes from [Shoe Spinning Around by Danny Orloff](https://www.pexels.com/video/shoe-spinning-around-4380323/) on Pexels. Drag to orbit, scroll or pinch to zoom, or select Side, Sole and Front. This independent project has no affiliation with the footwear brand.
 
-Astra reconstructs a static scene from a short video and lets you explore it in a React and Three.js viewer. A self-contained Kaggle notebook compares two ways to estimate camera geometry (COLMAP and VGGT) with two Gaussian splatting methods (3DGS and 2DGS).
+## Reconstruct a rotating sneaker
+
+Import [Astra-Sneaker.ipynb](reconstruction/sneaker/Astra-Sneaker.ipynb) into a private Kaggle notebook with Internet enabled and a T4 GPU. Attach the original portrait MP4 as the only video. Run the five cells in sequence. Check the isolated foreground in cell 2 and the camera trajectory in cell 3 before training. Extract the ZIP from cell 5 and open the matching splat file (`sneaker.splat`) and `cameras.json` together in **Open files**.
+
+The published scan uses 72 registered images, 7,895 stable COLMAP points and 4,000 training steps. The compact model contains 72,478 Gaussians. Native renders averaged 30.72 dB PSNR and 0.9423 SSIM over nine views withheld from image fitting. Geometry used all views and scores include the black background. The compact viewer uses base colors, so appearance can differ from the native renders. The first masked frame misses part of the heel, and angles outside the captured path can show artifacts.
 
 ## Results on one indoor capture
 
@@ -45,11 +49,11 @@ Open `outputs/Astra.html` and choose **Open files**. Select the matching `desk.s
 
 Drag to look around. Use WASD to move, Q/E to change height and R to reset. The viewer approximates 2D disks with thin ellipsoids. Use the native renders under **Compare** to judge image quality. For frontend development, run `npm run dev` in `viewer/` and use the file picker.
 
-The generated HTML can contain a complete private capture. Keep it and all training artifacts out of version control. No personal recordings, model weights or reconstructed scenes are included.
+The generated HTML can contain a complete private capture. Keep it and all training artifacts out of version control. Only the compact sneaker demo is bundled. Personal recordings and training checkpoints stay local.
 
 ## Deploy on Vercel
 
-Set the Vercel Root Directory to `viewer` and select the Vite preset. The included `viewer/vercel.json` runs `npm ci` and `npm run build` in that directory and publishes `dist`. The public viewer opens the synthetic demo. Private reconstructions stay local.
+Set the Vercel Root Directory to `viewer` and select the Vite preset. The included `viewer/vercel.json` runs `npm ci` and `npm run build` in that directory and publishes `dist`. The public viewer opens the reconstructed sneaker. Private reconstructions stay local.
 
 ## Credits
 

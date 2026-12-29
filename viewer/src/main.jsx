@@ -159,7 +159,7 @@ function Header({ title, fps, help, scene }) {
     </header>
   );
 }
-function Toolbar({ views, active, jump, speed }) {
+function Toolbar({ demo, views, active, jump, speed }) {
   return (
     <footer>
       <nav id="views" aria-label="Camera views">
@@ -169,20 +169,26 @@ function Toolbar({ views, active, jump, speed }) {
           </button>
         ))}
       </nav>
-      <div id="hint">Drag to look &nbsp; · &nbsp; WASD to move</div>
-      <label className="speed">
-        Speed
-        <input
-          id="speed"
-          type="range"
-          min="0.1"
-          max="2"
-          step="0.1"
-          defaultValue="0.5"
-          onChange={(e) => (speed.current = e.target.valueAsNumber)}
-          aria-label="Movement speed"
-        />
-      </label>
+      {demo ? (
+        <div id="hint">Drag to rotate · Scroll or pinch to zoom</div>
+      ) : (
+        <>
+          <div id="hint">Drag to look &nbsp; · &nbsp; WASD to move</div>
+          <label className="speed">
+            Speed
+            <input
+              id="speed"
+              type="range"
+              min="0.1"
+              max="2"
+              step="0.1"
+              defaultValue="0.5"
+              onChange={(e) => (speed.current = e.target.valueAsNumber)}
+              aria-label="Movement speed"
+            />
+          </label>
+        </>
+      )}
       <button
         id="reset"
         onClick={() => jump(0)}
@@ -197,7 +203,7 @@ function Toolbar({ views, active, jump, speed }) {
     </footer>
   );
 }
-function Help({ dialog }) {
+function Help({ dialog, demo }) {
   return (
     <dialog ref={dialog} id="help-dialog">
       <button
@@ -209,24 +215,51 @@ function Help({ dialog }) {
         ×
       </button>
       <h2>Camera controls</h2>
-      <dl>
-        <dt>Drag / touch</dt>
-        <dd>Look around</dd>
-        <dt>W A S D / arrows</dt>
-        <dd>Move through the room</dd>
-        <dt>Q / E</dt>
-        <dd>Move down / up</dd>
-        <dt>Shift</dt>
-        <dd>Move faster</dd>
-        <dt>Escape</dt>
-        <dd>Cancel held movement keys and mouse dragging</dd>
-        <dt>R</dt>
-        <dd>Return to the starting view</dd>
-      </dl>
-      <p>
-        This prototype uses free-flight navigation. Walls and furniture do not
-        stop the camera. Use the saved views if you leave the captured space.
-      </p>
+      {demo ? (
+        <>
+          <p>
+            Drag to rotate the shoe. Scroll or pinch to zoom. Select Side, Sole
+            or Front to jump to a saved view. Press R to reset.
+          </p>
+          <p>
+            Reconstructed from 72 frames with COLMAP and 3D Gaussian splatting.
+            Fine details may blur outside the recorded angles.
+          </p>
+          <p>
+            Footage by{" "}
+            <a
+              href="https://www.pexels.com/video/shoe-spinning-around-4380323/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Danny Orloff on Pexels
+            </a>
+            . Independent demo, unaffiliated with the brand.
+          </p>
+        </>
+      ) : (
+        <>
+          <dl>
+            <dt>Drag / touch</dt>
+            <dd>Look around</dd>
+            <dt>W A S D / arrows</dt>
+            <dd>Move through the room</dd>
+            <dt>Q / E</dt>
+            <dd>Move down / up</dd>
+            <dt>Shift</dt>
+            <dd>Move faster</dd>
+            <dt>Escape</dt>
+            <dd>Cancel held movement keys and mouse dragging</dd>
+            <dt>R</dt>
+            <dd>Return to the starting view</dd>
+          </dl>
+          <p>
+            This prototype uses free-flight navigation. Walls and furniture do
+            not stop the camera. Use the saved views if you leave the captured
+            space.
+          </p>
+        </>
+      )}
       <p className="credits">
         Rendering: GaussianSplats3D + Three.js · Training: gsplat
         <br />
@@ -382,7 +415,11 @@ function App() {
         id="viewport"
         ref={viewport}
         tabIndex={0}
-        aria-label="Interactive 3D room"
+        aria-label={
+          scene?.config.demo
+            ? "Interactive sneaker. Drag to rotate and scroll to zoom."
+            : "Interactive 3D room"
+        }
         data-scene-ready={ready}
       />
       <Header
@@ -403,6 +440,7 @@ function App() {
         />
       )}
       <Toolbar
+        demo={scene?.config.demo}
         views={scene?.config.views || []}
         active={active}
         jump={(i) => engine.current?.selectView(i)}
@@ -410,7 +448,8 @@ function App() {
       />
       <div
         ref={controls}
-        className="touch-controls"
+        hidden={scene?.config.demo}
+        className={scene?.config.demo ? "" : "touch-controls"}
         aria-label="Movement controls"
       >
         <button data-move="KeyW" aria-label="Move forward">
@@ -437,7 +476,7 @@ function App() {
         </div>
       </div>
 
-      <Help dialog={dialog} />
+      <Help dialog={dialog} demo={scene?.config.demo} />
     </>
   );
 }

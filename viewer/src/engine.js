@@ -1,5 +1,10 @@
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import * as THREE from "three";
-import { Viewer, SceneFormat, SceneRevealMode } from "@mkkellogg/gaussian-splats-3d";
+import {
+  Viewer,
+  SceneFormat,
+  SceneRevealMode,
+} from "@mkkellogg/gaussian-splats-3d";
 import { createMovementInput } from "./movement-input.js";
 
 export function mountScene({
@@ -25,10 +30,11 @@ export function mountScene({
     document,
     viewport,
     buttons,
-    () => ready && !dialog.open,
+    () => !config.demo && ready && !dialog.open,
     signal,
   );
-  let viewer,
+  let orbit,
+    viewer,
     camera,
     ready = false,
     drag = null,
@@ -50,6 +56,10 @@ export function mountScene({
     camera.position.copy(p);
     camera.up.copy(worldUp);
     camera.lookAt(target);
+    if (orbit) {
+      orbit.target.copy(target);
+      orbit.update();
+    }
     camera.updateMatrixWorld(true);
     keys.clear();
     if (ready) viewer.runSplatSort(true, true);
@@ -71,6 +81,7 @@ export function mountScene({
   on(viewport, "pointerdown", (e) => {
     if (!ready) return;
     viewport.focus({ preventScroll: true });
+    if (config.demo) return;
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
     viewport.setPointerCapture(e.pointerId);
   });
@@ -145,7 +156,7 @@ export function mountScene({
         93,
         Math.max(
           config.fov,
-          (2 * Math.atan(0.36 / camera.aspect) * 180) / Math.PI,
+          (2 * Math.atan(0.29 / camera.aspect) * 180) / Math.PI,
         ),
       );
       camera.updateProjectionMatrix();
@@ -161,6 +172,18 @@ export function mountScene({
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.setSize(viewport.clientWidth, viewport.clientHeight);
   viewport.appendChild(renderer.domElement);
+  if (config.demo) {
+    orbit = new OrbitControls(camera, renderer.domElement);
+    orbit.enablePan = false;
+    orbit.minDistance = 1.7;
+    orbit.maxDistance = 9;
+    orbit.rotateSpeed = 0.65;
+    orbit.target.fromArray(config.views[0].target);
+    orbit.update();
+    orbit.addEventListener("change", () => {
+      sortDirty = true;
+    });
+  }
 
   on(renderer.domElement, "webglcontextlost", (e) => {
     e.preventDefault();
@@ -169,7 +192,9 @@ export function mountScene({
   });
   viewer = new Viewer({
     rootElement: viewport,
-    sceneRevealMode: config.demo ? SceneRevealMode.Instant : SceneRevealMode.Default,
+    sceneRevealMode: config.demo
+      ? SceneRevealMode.Instant
+      : SceneRevealMode.Default,
     renderer,
     camera,
     selfDrivenMode: false,
@@ -216,6 +241,7 @@ export function mountScene({
       cancelAnimationFrame(frame);
       keys.clear();
       URL.revokeObjectURL(url);
+      orbit?.dispose();
       viewer.dispose();
       renderer.dispose();
       renderer.domElement.remove();

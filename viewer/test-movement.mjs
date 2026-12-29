@@ -40,16 +40,18 @@ test("keyboard and touch holds release independently and stop on blur or teardow
   send("keydown");
   assert.equal(controls.has("KeyW"), false);
 });
-import { makeDemo } from "./src/demo.js";
-
-test("demo supplies a complete compact splat scene with three viewpoints", async () => {
-  const { blob, config } = makeDemo();
-  assert.equal(config.views.length, 3);
-  assert.equal(blob.size % 32, 0);
-  assert.ok(blob.size > 0 && blob.size < 200000 * 32);
-  const records = new Float32Array(await blob.arrayBuffer());
-  for (let i = 0; i < records.length; i += 8) {
-    assert.ok(records.subarray(i, i + 6).every(Number.isFinite));
-    assert.ok(records.subarray(i + 3, i + 6).every((scale) => scale > 0));
+import { sneaker } from "./src/demo.js";
+import { readFileSync } from "node:fs";
+test("shoe data and presets match the captured demo", () => {
+  const data = readFileSync(new URL("./demo-assets/sneaker.splat", import.meta.url));
+  assert.equal(data.length, sneaker.bytes);
+  assert.equal(sneaker.views.length, 3);
+  for (const view of sneaker.views)
+    assert.deepEqual(view.target, sneaker.views[0].target);
+  for (let i = 0; i < data.length; i += 32) {
+    for (let j = 0; j < 6; j++) {
+      const value = data.readFloatLE(i + j * 4);
+      assert.ok(Number.isFinite(value) && (j < 3 || value > 0));
+    }
   }
 });

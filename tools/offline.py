@@ -11,7 +11,7 @@ parser.add_argument('--output',type=Path,default=root/'outputs'/'Astra.html')
 args=parser.parse_args()
 docs = root / "viewer" / "dist"
 scene_dir = args.scene or docs
-assets = {}
+assets = {"sneaker.splat": base64.b64encode((docs / "sneaker.splat").read_bytes()).decode("ascii")}
 manifest = (scene_dir / "scene.json").read_bytes() if args.scene else b'{}'
 assets["scene.json"] = base64.b64encode(manifest).decode("ascii")
 for part in json.loads(manifest).get("parts", []):
