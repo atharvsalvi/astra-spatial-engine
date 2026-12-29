@@ -5,12 +5,27 @@ const download = location.protocol === "file:"
   ? "https://astra-spatial-engine.vercel.app/Astra.ipynb"
   : "./Astra.ipynb";
 
+export function Brand() {
+  return (
+      <a className="brand" href="?" aria-label="Astra home">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M18 0Q20 16 36 18Q20 20 18 36Q16 20 0 18Q16 16 18 0Z"
+          />
+          <circle cx="29" cy="7" r="3" />
+        </svg>
+        Astra
+      </a>
+  );
+}
+
 export default function Guide() {
   useEffect(() => { document.title = "Capture guide | Astra"; }, []);
   return (
     <div className="guide">
       <header>
-        <a className="brand" href="?demo">Astra</a>
+        <Brand />
         <a className="guide-link" href="?demo">View demo</a>
         <a className="scene-link" href="?import">Open files</a>
       </header>

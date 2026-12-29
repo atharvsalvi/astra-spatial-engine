@@ -1,4 +1,4 @@
-import Guide from "./Guide.jsx";
+import Guide, { Brand } from "./Guide.jsx";
 import "./guide.css";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -116,16 +116,7 @@ function Header({ title, fps, help, scene }) {
   }
   return (
     <header>
-      <a className="brand" href="?" aria-label="Astra home">
-        <svg viewBox="0 0 36 36" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M18 0Q20 16 36 18Q20 20 18 36Q16 20 0 18Q16 16 18 0Z"
-          />
-          <circle cx="29" cy="7" r="3" />
-        </svg>
-        Astra
-      </a>
+      <Brand />
       {scene?.runs ? <Comparison scene={scene} /> : <h1>{title}</h1>}
       <div id="fps">{fps ? fps + " FPS" : ""}</div>
       {!scene?.runs && <a className="guide-link" href="?guide">Capture guide</a>}

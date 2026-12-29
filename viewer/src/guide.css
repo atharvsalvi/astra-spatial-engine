@@ -5,7 +5,7 @@
 .guide-link { white-space: nowrap; }
 .guide { grid-row: 1 / -1; overflow-y: auto; }
 .guide header { height: 76px; border-bottom: 1px solid var(--line); gap: 20px; }
-.guide header .brand { margin-right: auto; font-size: 26px; }
+.guide header .brand { margin-right: auto; }
 .guide main { max-width: 1110px; margin: 0 auto; padding: 64px 24px 90px; display: grid; grid-template-columns: 32% 1fr; gap: 9%; align-items: start; }
 .guide aside { position: sticky; top: 52px; }
 .guide aside span { color: var(--blue); text-transform: uppercase; font-weight: 700; font-size: 12px; letter-spacing: .11em; }
